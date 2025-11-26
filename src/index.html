@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CalculusPRO | Hábitos y Recursos de Cálculo</title>
+    <link rel="stylesheet" href="styles.css"> 
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="register-modal" class="modal">
+        <div class="modal-content">
+            <h2>👋 ¡Configuración Inicial!</h2>
+            <p>Por favor, completa tus datos para empezar a usar la plataforma.</p>
+            <form id="user-data-form">
+                <div class="form-group"><label for="userName"><i class="fas fa-user"></i> Nombre Completo:</label><input type="text" id="userName" required></div>
+                <div class="form-group">
+                    <label for="userProgram"><i class="fas fa-graduation-cap"></i> Programa Académico:</label>
+                    <select id="userProgram" required>
+                        <option value="" disabled selected>Selecciona tu programa</option>
+                        <option value="Ingeniería Civil">Ingeniería Civil</option>
+                        <option value="Ingeniería de Sistemas">Ingeniería de Sistemas</option>
+                        <option value="Ingeniería Ambiental">Ingeniería Ambiental</option>
+                        <option value="Ingeniería Mecánica">Ingeniería Mecánica</option>
+                        <option value="Zootecnia">Zootecnia</option>
+                        <option value="Derecho">Derecho</option>
+                        <option value="Otro">Otro</option>
+                    </select>
+                </div>
+                <div class="form-group"><label for="userSemester"><i class="fas fa-book"></i> Semestre:</label><input type="number" id="userSemester" min="1" max="15" required></div>
+                <button type="submit" class="btn-primary">Guardar y Continuar</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="active-session-modal" class="modal">
+        <div class="modal-content large-modal">
+            <h2 id="session-title"><i class="fas fa-calculator"></i> Sesión de Estudio Activa</h2>
+            <div class="session-timer">
+                <p>Tiempo Transcurrido:</p>
+                <div id="timer-display">00:00:00</div>
+                <button id="pause-session-btn" class="btn-secondary small"><i class="fas fa-pause"></i> Pausar</button>
+            </div>
+            
+            <div class="session-resources">
+                <h3>Recursos para <span id="current-topic"></span></h3>
+                <div class="resource-tabs">
+                    <button class="tab-button active" data-tab="videos"><i class="fab fa-youtube"></i> Videos Tutoriales</button>
+                </div>
+                
+                <div id="videos-content" class="tab-content active">
+                </div>
+                
+            </div>
+            
+            <button id="end-session-btn" class="btn-primary exit-btn"><i class="fas fa-check"></i> Finalizar Sesión y Registrar Progreso</button>
+        </div>
+    </div>
+
+
+    <header>
+        <div class="logo"><i class="fas fa-cube"></i> CalculusPRO</div>
+        <nav>
+            <a href="#dashboard"><i class="fas fa-home"></i> Dashboard</a>
+            <a href="#horario"><i class="fas fa-calendar-alt"></i> Planificador</a>
+            <a href="#progreso"><i class="fas fa-chart-line"></i> Mi Progreso</a>
+        </nav>
+        <div class="user-profile">
+            <span id="welcome-message"></span>
+            <button class="btn-secondary" onclick="document.getElementById('register-modal').style.display='block';" title="Editar datos de usuario"><i class="fas fa-cog"></i></button>
+            <button class="btn-secondary danger" id="reset-data-btn" title="Borrar todos los datos y empezar de nuevo"><i class="fas fa-trash-alt"></i></button>
+        </div>
+    </header>
+
+    <main class="main-content" style="display: none;"> 
+        <section id="dashboard" class="widget-grid">
+            <div class="widget hero-widget" style="grid-column: span 2;">
+                <h1 id="dashboard-title">¡Enfócate en dominar el Cálculo!</h1>
+                <p class="motivational-quote">La disciplina es el puente entre las metas y los logros.</p>
+            </div>
+            
+            <div class="widget quick-start-card">
+                <h3><i class="fas fa-bolt"></i> Inicio Rápido de Práctica</h3>
+                <form id="quick-start-form">
+                    <div class="form-group">
+                        <label for="quick-materia">Curso de Cálculo:</label>
+                        <select id="quick-materia" required onchange="updateQuickTopicSelect()">
+                            <option value="" disabled selected>Selecciona un curso</option>
+                            <option value="Precálculo">1. Precálculo</option>
+                            <option value="Cálculo Diferencial">2. Cálculo Diferencial</option>
+                            <option value="Cálculo Integral">3. Cálculo Integral</option>
+                            <option value="Cálculo Vectorial">4. Cálculo Vectorial</option>
+                            <option value="Ecuaciones Diferenciales">5. Ecuaciones Diferenciales</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="quick-tema-focus">Tema a Estudiar:</label>
+                        <div id="quick-tema-focus-container">
+                            <select id="quick-tema-focus" required disabled>
+                                <option value="">Selecciona curso</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="quick-duration">Duración (Minutos, ej: 120):</label>
+                        <input type="number" id="quick-duration" min="10" value="60" required>
+                    </div>
+                    <button type="submit" class="btn-primary full-width"><i class="fas fa-play"></i> ¡Comenzar Ya!</button>
+                </form>
+            </div>
+            <div class="widget progress-card">
+                <h3><i class="fas fa-clock"></i> Horas de Estudio (Cálculo)</h3>
+                <p class="large-data" id="total-study-time">0h 0min</p>
+                <p>Tiempo real acumulado este mes.</p>
+            </div>
+
+            <div class="widget gamification-card">
+                <h3><i class="fas fa-star"></i> Puntos y Nivel</h3>
+                <p class="large-data">0 pts.</p>
+                <p class="level-data">Nivel: Iniciando</p>
+                <div class="progress-bar"><div class="fill" style="width: 0%;"></div></div>
+            </div>
+
+            <div class="widget reminder-card">
+                <h3><i class="fas fa-bell"></i> Próxima Sesión</h3>
+                <p class="next-task" id="next-session-info">Ninguna sesión programada.</p>
+                <button id="start-next-session-btn" class="btn-primary small" disabled><i class="fas fa-play-circle"></i> Empezar Ahora</button>
+            </div>
+        </section>
+
+        <section id="horario" class="section-padded">
+            <h2><i class="fas fa-calendar-alt"></i> Planifica tu Dominio de Cálculo</h2>
+            <div class="content-flex">
+                <div class="form-area">
+                    
+                    <h3><i class="fas fa-university"></i> Añadir Clases Programadas (¡Prioridad!)</h3>
+                    <form id="class-schedule-form">
+                        <div class="form-group">
+                            <label for="class-name">Nombre de la Clase (Ej: Cálculo Diferencial o Programación):</label>
+                            <input type="text" id="class-name" required>
+                        </div>
+                        <div class="form-group-inline">
+                            <div class="form-group"><label for="class-inicio">Hora Inicio:</label><input type="time" id="class-inicio" required></div>
+                            <div class="form-group"><label for="class-fin">Hora Fin:</label><input type="time" id="class-fin" required></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Días:</label>
+                            <div class="days-checkboxes">
+                                <input type="checkbox" id="class-lunes" name="class-dia" value="L"><label for="class-lunes">L</label>
+                                <input type="checkbox" id="class-martes" name="class-dia" value="M"><label for="class-martes">M</label>
+                                <input type="checkbox" id="class-miercoles" name="class-dia" value="X"><label for="class-miercoles">X</label>
+                                <input type="checkbox" id="class-jueves" name="class-dia" value="J"><label for="class-jueves">J</label>
+                                <input type="checkbox" id="class-viernes" name="class-dia" value="V"><label for="class-viernes">V</label>
+                                <input type="checkbox" id="class-sabado" name="class-dia" value="S"><label for="class-sabado">S</label>
+                                <input type="checkbox" id="class-domingo" name="class-dia" value="D"><label for="class-domingo">D</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-secondary full-width"><i class="fas fa-plus-circle"></i> Añadir Clase</button>
+                    </form>
+                    <hr style="margin: 25px 0; border-top: 1px solid #ddd;">
+                    <h3>Añadir Sesión de Cálculo</h3>
+                    <form id="schedule-form">
+                        <div class="form-group">
+                            <label for="materia">Curso de Cálculo:</label>
+                            <select id="materia" required onchange="updateTopicSelect()">
+                                <option value="" disabled selected>Selecciona un curso</option>
+                                <option value="Precálculo">1. Precálculo</option>
+                                <option value="Cálculo Diferencial">2. Cálculo Diferencial</option>
+                                <option value="Cálculo Integral">3. Cálculo Integral</option>
+                                <option value="Cálculo Vectorial">4. Cálculo Vectorial</option>
+                                <option value="Ecuaciones Diferenciales">5. Ecuaciones Diferenciales</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="tema-focus">Tema Específico a Estudiar:</label>
+                            <div id="tema-focus-container">
+                                <select id="tema-focus" required disabled>
+                                    <option value="">Selecciona primero un curso de Cálculo</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group-inline">
+                            <div class="form-group"><label for="inicio">Hora Inicio:</label><input type="time" id="inicio" required></div>
+                            <div class="form-group"><label for="fin">Hora Fin:</label><input type="time" id="fin" required></div>
+                        </div>
+                        <div class="form-group">
+                            <label>Días:</label>
+                            <div class="days-checkboxes">
+                                <input type="checkbox" id="lunes" name="dia" value="L"><label for="lunes">L</label>
+                                <input type="checkbox" id="martes" name="dia" value="M"><label for="martes">M</label>
+                                <input type="checkbox" id="miercoles" name="dia" value="X"><label for="miercoles">X</label>
+                                <input type="checkbox" id="jueves" name="dia" value="J"><label for="jueves">J</label>
+                                <input type="checkbox" id="viernes" name="dia" value="V"><label for="viernes">V</label>
+                                <input type="checkbox" id="sabado" name="dia" value="S"><label for="sabado">S</label>
+                                <input type="checkbox" id="domingo" name="dia" value="D"><label for="domingo">D</label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn-primary"><i class="fas fa-plus-circle"></i> Programar Sesión</button>
+                    </form>
+                </div>
+                
+                <div class="schedule-area">
+                    <h3>Horario Semanal Completo</h3>
+                    <div id="schedule-display" class="calendar-view">
+                        <div class="schedule-header-cell empty-corner"></div> 
+                        <div class="schedule-header-cell">Lunes</div>
+                        <div class="schedule-header-cell">Martes</div>
+                        <div class="schedule-header-cell">Miércoles</div>
+                        <div class="schedule-header-cell">Jueves</div>
+                        <div class="schedule-header-cell">Viernes</div>
+                        <div class="schedule-header-cell">Sábado</div>
+                        <div class="schedule-header-cell">Domingo</div>
+
+                        <div class="time-label">07:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">08:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">09:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">10:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">11:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">12:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">13:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">14:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">15:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">16:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">17:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">18:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">19:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">20:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">21:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+
+                        <div class="time-label">22:00</div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div><div class="day-cell"></div><div class="day-cell"></div>
+                        <div class="day-cell"></div>
+                        
+                        <div class="schedule-event class" 
+                            style="
+                                grid-row: 11 / span 2; /* Fila 11 (16:00), dura 2 filas/horas */
+                                grid-column: 5; /* Columna 5 = Jueves */
+                                ">
+                            CLASE: Probabilidad y Estadística (16:00 - 18:00)
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="progreso" class="section-padded">
+            <h2><i class="fas fa-chart-line"></i> Tu Rendimiento en Cálculo</h2>
+            <div class="widget-grid performance-grid">
+                <div class="widget performance-chart">
+                    <h3>Distribución de Tiempo por Curso</h3>
+                    <div class="chart-placeholder">
+                        <p>Gráfico que muestra % de tiempo dedicado a Precálculo, Diferencial, Integral, Vectorial, ED.</p>
+                    </div>
+                </div>
+                <div class="widget achievement-list">
+                    <h3>Hábitos y Logros (Gamificación)</h3>
+                    <ul>
+                        <li><i class="fas fa-check-circle success"></i> Dedicación Mínima (20h totales)</li>
+                        <li><i class="fas fa-lock"></i> Próximo Logro: Especialista Diferencial (10 sesiones completas)</li>
+                        <li id="last-session-info"><i class="fas fa-history"></i> Última Sesión: -</li>
+                    </ul>
+                </div>
+                <div class="widget data-summary">
+                    <h3>Métricas Clave</h3>
+                    <p>Sesiones Completadas: **0**</p>
+                    <p>Tiempo Promedio por Sesión: **-**</p>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+
+    <footer>
+        <p>CalculusPRO | Fomentando la autonomía y el rendimiento académico.</p>
+    </footer>
+
+    <script src="app.js"></script> 
+</body>
+</html>
